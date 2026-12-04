@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SettleUP{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Airbnb-Style Clean White & Navy Sticky Header -->
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="brand">
+            <span class="brand-mark">S</span>
+            <span>SettleUP</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="nav-item">Explore Dorms</a>
+
+            {% if current_user %}
+                <a href="{{ url_for('add_dorm') }}" class="nav-item">List Your Dorm</a>
+                <a href="{{ url_for('user_dashboard') }}" class="nav-item">
+                    {{ current_user.username }}
+                    {% if current_user.is_verified %}
+                        <span class="verified-badge" title="Verified User">✓</span>
+                    {% endif %}
+                </a>
+
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin_db_manager') }}" class="nav-item nav-admin-pill">
+                        Admin DB Manager
+                    </a>
+                {% endif %}
+
+                <a href="{{ url_for('logout') }}" class="nav-item" style="color:var(--text-muted);">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-item">Log in</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm" style="border-radius:9999px;">Sign up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+</body>
+</html>

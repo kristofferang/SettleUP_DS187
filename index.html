@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}SettleUP — Student Dorms & Boarding Houses{% endblock %}
+
+{% block content %}
+    <!-- Airbnb-Style Hero & Pill Search Bar -->
+    <section class="search-hero">
+        <div class="search-hero-inner">
+            <h1>Find a student dorm that feels like home</h1>
+            <p>Compare verified boarding houses, room rates, advance & deposit terms, and real student reviews.</p>
+
+            <form method="GET" action="{{ url_for('index') }}" class="pill-search-bar">
+                <div class="pill-field">
+                    <label for="q">Where</label>
+                    <input type="text" id="q" name="q" value="{{ search_q }}" placeholder="Search dorm name or street...">
+                </div>
+
+                <div class="pill-field">
+                    <label for="gender">Policy</label>
+                    <select id="gender" name="gender">
+                        <option value="">Any Gender</option>
+                        <option value="Co-Ed" {% if gender_filter == 'Co-Ed' %}selected{% endif %}>Co-Ed</option>
+                        <option value="All-Male" {% if gender_filter == 'All-Male' %}selected{% endif %}>All-Male</option>
+                        <option value="All-Female" {% if gender_filter == 'All-Female' %}selected{% endif %}>All-Female</option>
+                    </select>
+                </div>
+
+                <div class="pill-field">
+                    <label for="max_fare">Max Fare (₱)</label>
+                    <input type="number" step="0.01" id="max_fare" name="max_fare" value="{{ max_fare }}" placeholder="Any fare">
+                </div>
+
+                <div class="pill-field">
+                    <label for="sort">Sort By</label>
+                    <select id="sort" name="sort">
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest</option>
+                        <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Top Rated</option>
+                        <option value="fare" {% if sort_by == 'fare' %}selected{% endif %}>Lowest Fare</option>
+                        <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Lowest Rate</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="pill-search-btn">Search</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Airbnb-Style Dorm Cards Grid -->
+    {% if dorms %}
+        <div class="listing-grid">
+            {% for dorm in dorms %}
+                <article class="airbnb-card">
+                    <div class="airbnb-thumb-wrap">
+                        <a href="{{ url_for('dorm_detail', dorm_id=dorm.dorm_id) }}">
+                            {% if dorm.cover_image %}
+                                <img src="{{ url_for('static', filename=dorm.cover_image) }}" alt="{{ dorm.dorm_name }}">
+                            {% else %}
+                                <img src="https://placehold.co/600x450/e8eff8/0f294a?text=SettleUP+Dorm" alt="No image">
+                            {% endif %}
+                        </a>
+
+                        <span class="card-policy-badge">{{ dorm.gender_policy }}</span>
+
+                        {% if current_user %}
+                            <form method="POST" action="{{ url_for('toggle_bookmark', dorm_id=dorm.dorm_id) }}" class="card-bookmark-form">
+                                <button type="submit" class="card-bookmark-btn {% if dorm.dorm_id in saved_ids %}saved{% endif %}" title="Save Dorm">
+                                    {% if dorm.dorm_id in saved_ids %}♥{% else %}♡{% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                    <div class="airbnb-card-header">
+                        <h3 class="airbnb-card-title">
+                            <a href="{{ url_for('dorm_detail', dorm_id=dorm.dorm_id) }}">{{ dorm.dorm_name }}</a>
+                        </h3>
+                        <span class="airbnb-rating">★ {{ dorm.avg_rating }} <span style="color:var(--text-muted);font-weight:400;">({{ dorm.review_count }})</span></span>
+                    </div>
+
+                    <p class="airbnb-sub">{{ dorm.address }}</p>
+
+                    <p class="airbnb-sub">
+                        Hosted by <strong style="color:var(--text-main);">{{ dorm.uploader_name }}</strong>
+                        {% if dorm.uploader_verified %}
+                            <span class="verified-badge" title="Verified Uploader">✓</span>
+                        {% endif %}
+                        · Fare ₱{{ "%.2f"|format(dorm.fare_to_campus) }}
+                    </p>
+
+                    <p class="airbnb-price-line">
+                        {% if dorm.starting_rate is not none %}
+                            <strong>₱{{ "%.2f"|format(dorm.starting_rate) }}</strong> / month
+                        {% else %}
+                            <span style="color:var(--text-muted);font-size:0.88rem;">Rooms pending setup</span>
+                        {% endif %}
+                    </p>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align:center;padding:3rem 1.5rem;">
+            <h3>No dorms listed yet</h3>
+            <p style="color:var(--text-muted);margin:0.5rem 0 1.25rem;">Start by adding the first dorm listing to SettleUP.</p>
+            <a href="{{ url_for('add_dorm') }}" class="btn btn-primary">+ List a Dorm</a>
+        </div>
+    {% endif %}
+{% endblock %}
